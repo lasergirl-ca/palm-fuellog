@@ -26,6 +26,7 @@ A Pocket PC version for Windows Mobile 5 and 6, on the same core and the same da
 is under way in `ppc/` (see `ppc/README.md`): so far the fill list, New and Edit Fill,
 Vehicles, Preferences, Programmes and Points, which run on both kinds of device, and Stats,
 Reports, Graphs, Service, export, import, backup, and sync with a Palm through a `.fuel` file.
+Each release since rc12 carries it as `FuelLog-<version>-PocketPC.zip` beside the `.prc`.
 
 Current state: `v1.0-rc12`. Everything builds and passes the host tests; the M5 to M8
 features are waiting on their device pass (see the end of `docs/M8.md`).

@@ -30,8 +30,13 @@ backup sets either device can restore, and Sync with a Palm or another Pocket PC
 ```
 ppc/dev.sh image          # once: the build box
 ppc/dev.sh build          # ppc/build/out/FuelLog.exe (and hello.exe, coretest.exe)
+make -C ppc dist          # ppc/build/out/FuelLog-<version>-PocketPC.zip, on the Mac
 make -C ppc host-test     # the store, the list and the fill form's rules, on the Mac
 ```
+
+The version is the Palm build's (`VERSION` in `rsc/fuellog.rcp`) and shows in Menu, About.
+`dist` zips `FuelLog.exe` with `bundle/Install.txt`; every release attaches that zip beside the
+`.prc` and copies it into `releases/`.
 
 The compiler is CeGCC's `arm-mingw32ce` (GCC 9.3.0) in a Docker volume; see `dev.sh` and
 `docs/spikes/SP9.md` for where it comes from. `make test` at the top runs the host tests too.
@@ -39,7 +44,8 @@ The compiler is CeGCC's `arm-mingw32ce` (GCC 9.3.0) in a Docker volume; see `dev
 ## Install and try
 
 1. Copy `FuelLog.exe` to the device (ActiveSync, or a storage card) and tap it in File
-   Explorer. There is no installer yet.
+   Explorer. There is no installer yet. Released builds come as
+   `FuelLog-<version>-PocketPC.zip` on the GitHub releases page.
 2. With no log on the device it says "No fills yet". To bring the Palm's log across: on the
    Palm, Export, Back up now; put the Palm's card in the Pocket PC; Menu, Use Palm backup.
    It takes the newest set under `\<card>\PALM\Programs\FuelLog\Backup`. Without a card

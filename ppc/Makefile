@@ -7,6 +7,8 @@ CFLAGS = -O2 -Wall -march=armv4t -D_WIN32_WCE=0x0501 -DUNICODE -D_UNICODE
 LDFLAGS = -Wl,--subsystem,wince
 OUT = build/out
 OBJ = build/obj
+# The release name is the Palm build's: VERSION in rsc/fuellog.rcp.
+VERSION := $(shell sed -n 's/^VERSION "\(.*\)"/\1/p' ../rsc/fuellog.rcp)
 
 all: $(OUT)/hello.exe $(OUT)/coretest.exe $(OUT)/FuelLog.exe
 
@@ -47,6 +49,9 @@ $(OBJ)/app_%.o: app/%.c app/fillview.h app/filledit.h app/vehedit.h app/pgmedit.
 	@mkdir -p $(OBJ)
 	$(CC) $(CFLAGS) -D_WIN32_IE=0x0500 -Wextra -std=gnu99 -c -o $@ $<
 
+$(OBJ)/app_main.o: ../rsc/fuellog.rcp
+$(OBJ)/app_main.o: CFLAGS += -DkVersion='"$(VERSION)"'
+
 $(OBJ)/store_%.o: store/%.c store/db.h store/pdbfile.h store/dirs.h
 	@mkdir -p $(OBJ)
 	$(CC) $(CFLAGS) -Wextra -std=gnu99 -c -o $@ $<
@@ -63,7 +68,18 @@ $(OUT)/FuelLog.exe: $(APP_OBJS)
 clean:
 	rm -rf build
 
-.PHONY: all clean
+# The release bundle, made on the Mac after dev.sh build: FuelLog.exe and
+# Install.txt in FuelLog-<version>-PocketPC.zip (no CAB, see README.md).
+ZIP = $(OUT)/FuelLog-$(VERSION)-PocketPC.zip
+dist:
+	@test -f $(OUT)/FuelLog.exe || { echo "dist: run ppc/dev.sh build first" >&2; exit 1; }
+	@rm -rf $(OUT)/dist $(ZIP) && mkdir -p $(OUT)/dist
+	cp $(OUT)/FuelLog.exe $(OUT)/dist/FuelLog.exe
+	sed 's/@VERSION@/$(VERSION)/; s/$$/\r/' bundle/Install.txt > $(OUT)/dist/Install.txt
+	cd $(OUT)/dist && zip -q -X ../$(notdir $(ZIP)) FuelLog.exe Install.txt
+	@echo "dist: $(ZIP)"
+
+.PHONY: all clean dist
 
 # Host tests for the parts of the Pocket PC build that are plain C: the .pdb
 # store and the fill list model, against the fixture set tools/mkpdb writes.

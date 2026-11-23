@@ -1,0 +1,21 @@
+FuelLog @VERSION@ for Pocket PC
+Windows Mobile 5 and 6 (ARM). Free software under the GNU GPLv3.
+https://github.com/lasergirl-ca/palm-fuellog
+
+Installing
+1. Copy FuelLog.exe to the device: with ActiveSync or Windows Mobile Device
+   Center, or on a storage card. \Program Files\FuelLog is a good place.
+2. Tap it in File Explorer. To have it in the Start menu, put a shortcut to it
+   in \Windows\Start Menu\Programs.
+There is no CAB installer yet. To upgrade, copy the new FuelLog.exe over the
+old one; your log stays in \My Documents\FuelLog.
+
+Bringing a Palm's log across
+On the Palm: Export, Back up now. Put the Palm's card in the Pocket PC, then
+Menu, Use Palm backup. Afterwards the two keep each other up to date with
+Sync through a .fuel file on the card (Export and backup, Menu, Sync to a
+file; on the Palm, Export, Sync, Send to SD card).
+
+Upgrade every Palm and Pocket PC to the same release before syncing.
+
+This is a release candidate. Bugs and screenshots to the GitHub issues.

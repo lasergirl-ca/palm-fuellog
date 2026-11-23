@@ -29,7 +29,9 @@
 #include "../../src/currency.h"
 #include "../../src/text.h"
 
-#define kVersion "0.10"
+#ifndef kVersion
+#define kVersion "dev"
+#endif
 #define kClass L"FuelLogPPC"
 #define kFormClass L"FuelLogForm"
 #define kSheetClass L"FuelLogSheet"

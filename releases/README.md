@@ -3,8 +3,13 @@
 Built .prc files, one per tagged release. Copy the file to `/PALM/Launcher/` on the SD card
 and tap it in the Launcher's card view, or install it with `pilot-xfer -i`.
 
+From rc12 each release also has a Pocket PC build for Windows Mobile 5 and 6,
+`FuelLog-<version>-PocketPC.zip`: `FuelLog.exe` and `Install.txt` (copy the .exe to the device
+and tap it; there is no CAB yet). It is made by `ppc/dev.sh build` then `make -C ppc dist`.
+
 | File | Tag | Notes |
 |---|---|---|
+| FuelLog-1.0rc12-PocketPC.zip | v1.0-rc12 | First Pocket PC bundle: slices P1 to P9 (everything the Palm has except beaming; sync with a Palm goes through a `.fuel` file). P1 to P3b checked on WM5 and WM6 devices; P4 to P9 not yet. |
 | FuelLog-1.0rc12.prc | v1.0-rc12 | A sync received while FuelLog is open is applied after the beam finishes, not inside it (the cause of resets on Send back). Vehicles have a plate, VIN and note, service types a note; noted rows are marked in the lists. History, PDF writes the vehicle's service log. Upgrade every Palm and the Pocket PC before syncing. Not yet checked on a device. |
 | FuelLog-1.0rc11.prc | v1.0-rc11 | XLSX exports with accented text (café, Montréal, €) open in Excel again. Import no longer writes a row its preview listed as "odometer lower than line N", and a file with a KB Points column no longer overruns its preview text. Built-in ECB rates refreshed. |
 | FuelLog-1.0rc10.prc | v1.0-rc10 | The economy graph names its unit and has a popup to change it (L/100 km, km/L, MPG US, MPG Imp); it sets the Prefs economy unit, so Stats and the list follow. Built-in ECB rates refreshed. |
