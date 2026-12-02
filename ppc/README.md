@@ -190,6 +190,13 @@ tools/mkicon.py      the icon from rsc/icons/icon44x44x8.bmp (standard-library P
 | P8 | VGA and landscape pass, an icon, a CAB installer | Icon, rotation and landscape columns built, device check pending; no CAB (below) |
 | P9 | Plate, VIN and notes on vehicles and service types; note marks on the lists; the service log PDF | Built; device check pending |
 
+## What to check on the devices (Tab)
+
+1. With a keyboard, Tab on a fill, vehicle, programme, service or Preferences form moves to
+   the next box and Shift-Tab to the one before; an edit box's text is selected, so typing
+   replaces it; the form scrolls to show the box.
+2. Tab on the fill list or another list page does nothing unexpected.
+
 ## What to check on the devices (P9)
 
 1. Menu, Vehicles, a vehicle: Plate, VIN and Note rows. Fill them, Save, open it again:

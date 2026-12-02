@@ -28,6 +28,11 @@ Vehicles, Preferences, Programmes and Points, which run on both kinds of device,
 Reports, Graphs, Service, export, import, backup, and sync with a Palm through a `.fuel` file.
 Each release since rc12 carries it as `FuelLog-<version>-PocketPC.zip` beside the `.prc`.
 
+A native ARM version for Palm OS Cobalt 6.1 is in `cobalt/` (see `cobalt/README.md` and
+`docs/spikes/SP10.md`), built from the same `src/` with the Palm OS Developer Suite's tools
+under Wine. From rc14 it ships as `FuelLog-<version>-Cobalt.prc`. Its log, settings, beams,
+sync files and backups are the 68K app's formats, in both directions.
+
 Current state: `v1.0-rc12`. Everything builds and passes the host tests; the M5 to M8
 features are waiting on their device pass (see the end of `docs/M8.md`).
 

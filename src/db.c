@@ -23,9 +23,35 @@ static DmOpenRef gRef[dbAll];
 static UInt16 gVersion[dbAll];
 static Boolean gNoStamp;
 
+/* The AppInfo block's handle, NULL while the database has none. Palm OS 5
+ * reaches it through a local ID; Cobalt has no local IDs and hands over the
+ * handle itself (cobalt/app/cobalt.c). */
+static Err GetAppInfo(UInt16 card, LocalID id, MemHandle *h)
+{
+#ifdef FUELLOG_COBALT
+    (void)card;
+    return FuelLogGetAppInfo(id, h);
+#else
+    LocalID infoId;
+    Err err = DmDatabaseInfo(card, id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &infoId, NULL, NULL, NULL);
+    *h = (err || infoId == 0) ? NULL : (MemHandle)MemLocalIDToGlobal(infoId, card);
+    return err;
+#endif
+}
+
+static Err SetAppInfo(UInt16 card, LocalID id, MemHandle h)
+{
+#ifdef FUELLOG_COBALT
+    (void)card;
+    return FuelLogSetAppInfo(id, h);
+#else
+    LocalID infoId = MemHandleToLocalID(h);
+    return DmSetDatabaseInfo(card, id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &infoId, NULL, NULL, NULL);
+#endif
+}
+
 static Err WriteAppInfo(DmOpenRef db, UInt16 card, LocalID id, UInt16 version)
 {
-    LocalID infoId;
     MemHandle h;
     UInt8 packed[appInfoSize];
     AppInfoBlock a;
@@ -34,18 +60,15 @@ static Err WriteAppInfo(DmOpenRef db, UInt16 card, LocalID id, UInt16 version)
     a.schemaVersion = version;
     a.reserved = 0;
     AppInfoPack(&a, packed);
-    err = DmDatabaseInfo(card, id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &infoId, NULL, NULL, NULL);
+    err = GetAppInfo(card, id, &h);
     if (err) return err;
-    if (infoId == 0) {
+    if (!h) {
         /* First time: allocate the block in the database's storage heap and
          * attach it through the database header. */
         h = DmNewHandle(db, appInfoSize);
         if (!h) return memErrNotEnoughSpace;
-        infoId = MemHandleToLocalID(h);
-        err = DmSetDatabaseInfo(card, id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &infoId, NULL, NULL, NULL);
+        err = SetAppInfo(card, id, h);
         if (err) return err;
-    } else {
-        h = (MemHandle)MemLocalIDToGlobal(infoId, card);
     }
     err = DmWrite(MemHandleLock(h), 0, packed, appInfoSize);
     MemHandleUnlock(h);
@@ -54,13 +77,11 @@ static Err WriteAppInfo(DmOpenRef db, UInt16 card, LocalID id, UInt16 version)
 
 static Err ReadAppInfo(UInt16 card, LocalID id, UInt16 *version)
 {
-    LocalID infoId;
     MemHandle h;
     AppInfoBlock a;
-    Err err = DmDatabaseInfo(card, id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &infoId, NULL, NULL, NULL);
+    Err err = GetAppInfo(card, id, &h);
     if (err) return err;
-    if (infoId == 0) { *version = 0; return errNone; }
-    h = (MemHandle)MemLocalIDToGlobal(infoId, card);
+    if (!h) { *version = 0; return errNone; }
     if (AppInfoUnpack(MemHandleLock(h), MemHandleSize(h), &a) != 0) { MemHandleUnlock(h); return dbErrCorrupt; }
     MemHandleUnlock(h);
     *version = a.schemaVersion;

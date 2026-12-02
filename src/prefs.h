@@ -48,7 +48,7 @@ void PrefsSetDefaults(FuelPrefs *p) EXPORT_SEC;
  * is newer than this build understands. */
 Int32 PrefsUpgrade(FuelPrefs *p, UInt16 storedVersion, UInt16 storedSize) EXPORT_SEC;
 
-#ifdef __palmos__
+#if defined(__palmos__) || defined(FUELLOG_COBALT)
 /* Device only: load (with defaults on first run or a newer version) and save. */
 void PrefsLoad(FuelPrefs *p);
 void PrefsSave(const FuelPrefs *p);

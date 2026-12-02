@@ -4,3 +4,4 @@ dist/
 *.o
 *.prc
 !releases/*.prc
+cobalt/icons/FuelLog.png

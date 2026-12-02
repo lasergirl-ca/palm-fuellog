@@ -34,6 +34,14 @@ Coord  AppFormHeight(FormType *form);
 /* A scrollbar pinned at the right edge of a scrolling form: size and hide or
  * show it after layout or a scroll, and feed it page keys and drags. */
 void    AppScrollBarUpdate(FormType *form, UInt16 sbId, const UInt16 *pinnedIds, UInt16 n);
+/* Tab and Shift-Tab (and Graffiti's next/previous field): +1, -1 or 0. */
+Int16   AppTabDirection(const EventType *event);
+/* Focus the next field down the form (dir +1) or up (-1), wrapping, with its
+ * text selected; its ID, or 0 when the form has no field to focus. */
+UInt16  AppFocusMove(FormType *form, Int16 dir);
+/* From the event loop: Tab on a form that does not scroll (scrolling forms
+ * get it in AppScrollEvent, which also brings the field into view). */
+Boolean AppTabEvent(const EventType *event);
 Boolean AppScrollEvent(FormType *form, const EventType *event, const UInt16 *pinnedIds, UInt16 n, UInt16 sbId);
 /* A scrollbar beside a hand-drawn list: spans top..bottom, hidden when max <= 0. */
 void    AppListScrollBar(FormType *form, UInt16 sbId, Int16 value, Int16 max, Int16 page, Coord top, Coord bottom);

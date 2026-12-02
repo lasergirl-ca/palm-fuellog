@@ -27,7 +27,7 @@ Int32 SyncOpen(SyncReader *r, const UInt8 *bundle, UInt32 len, UInt16 *kind, UIn
 /* The next framed record: 1 with db, rec and len; 0 at the end; -1 when a length runs past the end. */
 Int32 SyncNext(SyncReader *r, UInt8 *db, const UInt8 **rec, UInt16 *len) SYNC_SEC;
 
-#ifdef __palmos__
+#if defined(__palmos__) || defined(FUELLOG_COBALT)
 #include <PalmOS.h>
 typedef struct { UInt16 added, updated, deleted; } SyncStats;
 /* Applies a kind 3 bundle (header included) to the open databases. */

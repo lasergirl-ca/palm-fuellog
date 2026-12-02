@@ -126,7 +126,8 @@ void AppSetupDIA(FormType *form)
 
 static Int16 gScrollY;          /* how far the content has moved up */
 
-void AppScrollReset(void) { gScrollY = 0; }
+static UInt16 gScrollFormId;     /* the scrolling form open now: it moves its own Tab focus */
+void AppScrollReset(void) { gScrollY = 0; gScrollFormId = FrmGetActiveFormID(); }
 Int16 gScrollYPublic(void) { return gScrollY; }
 
 static Boolean IsPinned(UInt16 id, const UInt16 *pinnedIds, UInt16 n)
@@ -288,10 +289,75 @@ void AppScrollBarUpdate(FormType *form, UInt16 sbId, const UInt16 *pinnedIds, UI
     FrmShowObject(form, idx);
 }
 
+/* Tab (Shift-Tab back) from a keyboard such as Palm's infrared one, and
+ * Graffiti's next and previous field strokes. */
+Int16 AppTabDirection(const EventType *event)
+{
+    WChar c;
+    if (event->eType != keyDownEvent) return 0;
+    c = event->data.keyDown.chr;
+    if (event->data.keyDown.modifiers & commandKeyMask) {
+        if (c == vchrNextField) return 1;
+        if (c == vchrPrevField) return -1;
+        return 0;
+    }
+    if (c == chrHorizontalTabulation) return (event->data.keyDown.modifiers & shiftKeyMask) ? -1 : 1;
+    return 0;
+}
+
+/* Position of a field for the Tab order: top to bottom, then left to right. */
+static Int32 TabKey(FormType *form, UInt16 idx)
+{
+    RectangleType r;
+    FrmGetObjectBounds(form, idx, &r);
+    return (Int32)r.topLeft.y * 1024L + r.topLeft.x;
+}
+
+UInt16 AppFocusMove(FormType *form, Int16 dir)
+{
+    UInt16 count = FrmGetNumberOfObjects(form), cur = FrmGetFocus(form), i, best = noFocus, wrap = noFocus;
+    Int32 at = 0, k, bestKey = 0, wrapKey = 0;
+    FieldType *fld;
+    FieldAttrType a;
+    if (cur != noFocus) at = TabKey(form, cur);
+    for (i = 0; i < count; i++) {
+        if (i == cur || FrmGetObjectType(form, i) != frmFieldObj) continue;
+        FldGetAttributes((FieldType *)FrmGetObjectPtr(form, i), &a);
+        if (!a.usable || !a.editable) continue;
+        k = TabKey(form, i);
+        /* The nearest field past the focus in this direction, and the far end to wrap to. */
+        if (cur == noFocus || (dir > 0 ? k > at : k < at))
+            if (best == noFocus || (dir > 0 ? k < bestKey : k > bestKey)) { best = i; bestKey = k; }
+        if (wrap == noFocus || (dir > 0 ? k < wrapKey : k > wrapKey)) { wrap = i; wrapKey = k; }
+    }
+    if (best == noFocus) best = wrap;
+    if (best == noFocus) return cur == noFocus ? 0 : FrmGetObjectId(form, cur);   /* the only field: stay */
+    FrmSetFocus(form, best);
+    fld = (FieldType *)FrmGetObjectPtr(form, best);
+    FldSetSelection(fld, 0, FldGetTextLength(fld));   /* typing replaces, as on a desktop */
+    return FrmGetObjectId(form, best);
+}
+
+Boolean AppTabEvent(const EventType *event)
+{
+    FormType *form;
+    Int16 dir = AppTabDirection(event);
+    if (dir == 0) return false;
+    form = FrmGetActiveForm();
+    if (form == NULL || FrmGetActiveFormID() == gScrollFormId) return false;   /* AppScrollEvent's */
+    return AppFocusMove(form, dir) != 0;
+}
+
 Boolean AppScrollEvent(FormType *form, const EventType *event, const UInt16 *pinnedIds, UInt16 n, UInt16 sbId)
 {
     Boolean handled;
-    if (event->eType == keyDownEvent) handled = AppScrollKey(form, event, pinnedIds, n);
+    Int16 tab = AppTabDirection(event);
+    if (tab) {
+        UInt16 id = AppFocusMove(form, tab);
+        if (id == 0) return false;
+        AppScrollToField(form, id, pinnedIds, n);
+        handled = true;
+    } else if (event->eType == keyDownEvent) handled = AppScrollKey(form, event, pinnedIds, n);
     else if (event->eType == sclRepeatEvent || event->eType == sclExitEvent) {
         Int16 value = event->eType == sclRepeatEvent ? event->data.sclRepeat.newValue : event->data.sclExit.newValue;
         if (value != gScrollY) AppScrollBy(form, (Int16)(gScrollY - value), pinnedIds, n);

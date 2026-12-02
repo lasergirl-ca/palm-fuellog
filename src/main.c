@@ -219,6 +219,7 @@ static Boolean gInboxPending;   /* a bundle came in while running; see beamInbox
 
 static Boolean AppHandleEvent(EventType *event)
 {
+    if (AppTabEvent(event)) return true;
     if (event->eType == frmLoadEvent) {
         UInt16 formId = event->data.frmLoad.formID;
         FormType *form = FrmInitForm(formId);

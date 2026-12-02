@@ -3048,6 +3048,22 @@ static void TakePalmSet(void)
     Refresh();
 }
 
+/* Tab and Shift-Tab from a keyboard (an infrared one, say) move between the
+ * controls of a form or sheet, in creation order; an edit box's text is
+ * selected so typing replaces it. The panel's EN_SETFOCUS scrolls the control
+ * into view. The list pages are children of the main window and keep Tab. */
+static int TabMove(HWND focus)
+{
+    HWND panel = focus ? GetParent(focus) : NULL, next;
+    WCHAR cls[16];
+    if (!panel || panel == gWin) return 0;
+    next = GetNextDlgTabItem(panel, focus, GetKeyState(VK_SHIFT) < 0);
+    if (!next) return 0;
+    if (next != focus) SetFocus(next);
+    if (GetClassNameW(next, cls, 16) && !wcsicmp(cls, L"EDIT")) SendMessageW(next, EM_SETSEL, 0, -1);
+    return 1;
+}
+
 static void About(void)
 {
     WCHAR msg[400];
@@ -3698,6 +3714,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmd, int show)
     else if (e != dbOk)
         MessageBoxW(win, L"The log in \\My Documents\\FuelLog could not be read. Nothing was changed.", L"FuelLog", MB_OK | MB_ICONEXCLAMATION);
     while (GetMessageW(&msg, NULL, 0, 0)) {
+        if (msg.message == WM_KEYDOWN && msg.wParam == VK_TAB && TabMove(msg.hwnd)) continue;
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

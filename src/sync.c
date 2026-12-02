@@ -35,7 +35,7 @@ Int32 SyncNext(SyncReader *r, UInt8 *db, const UInt8 **rec, UInt16 *len)
 }
 
 /* ---- device: apply ---- */
-#ifdef __palmos__
+#if defined(__palmos__) || defined(FUELLOG_COBALT)
 #include "db.h"
 #include "vehicles.h"
 #include "programmes.h"

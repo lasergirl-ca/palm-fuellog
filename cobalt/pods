@@ -1,0 +1,10 @@
+#!/bin/bash
+# pods TOOL args...: runs a Palm OS Developer Suite 1.2 tool (pacc, PalmRc,
+# pslib, pelf2bin, PRCMerge, ...) under Wine and exits with its status. The
+# tools are found through build/tools, which the Makefile links to the PODS
+# PalmOSTools folder. Wine's Vulkan start-up chatter is filtered out.
+here=$(cd "$(dirname "$0")" && pwd)
+t=$1; shift
+MVK_CONFIG_LOG_LEVEL=0 WINEDEBUG=-all wine "$here/build/tools/$t.exe" "$@" 2>&1 \
+	| grep -v -E 'mvk-info|VK_[A-Z]|Vulkan|^[[:space:]]*$'
+exit "${PIPESTATUS[0]}"

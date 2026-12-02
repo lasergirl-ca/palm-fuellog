@@ -56,7 +56,7 @@ Int32 PrefsUpgrade(FuelPrefs *p, UInt16 storedVersion, UInt16 storedSize)
     return 1;
 }
 
-#ifdef __palmos__
+#if defined(__palmos__) || defined(FUELLOG_COBALT)
 #include <PalmOS.h>
 #define kCreator 'ZFlg'
 
