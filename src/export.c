@@ -62,8 +62,6 @@ Boolean ExportWants(const FillRecord *f, UInt8 vehicle, UInt16 year)
 Err ExportCsv(UInt16 vol, UInt8 vehicle, UInt16 year, char *nameOut, UInt32 *bytes)
 {
     char path[80];
-    UInt16 n = DbCount(dbFills), i;
-    UInt8 lastVeh = 255;
     Err err;
     CardExportName(nameOut, ".csv");
     StrCopy(path, cardExport); StrCat(path, "/"); StrCat(path, nameOut);
@@ -73,7 +71,6 @@ Err ExportCsv(UInt16 vol, UInt8 vehicle, UInt16 year, char *nameOut, UInt32 *byt
     if (err) return err;
     ExportCsvTo(&gOut.out, vehicle, year);
     err = CardOutClose(&gOut);
-    (void)n; (void)i; (void)lastVeh;
     *bytes = CardFileSize(vol, path);
     return err;
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- FuelLog for Palm OS Cobalt: what the Palm build's resources do not carry.
+<!-- FuelLog for Palm OS Cobalt: what the Palm build's resources do not carry:
+     the Cobalt icons and the launch preferences.
      The forms, alerts, menus, name and version come from rsc/fuellog.rcp
      through PilRC, GenerateXRD and PalmRc (cobalt/Makefile). -->
 <PALMOS_RESOURCE_FILE>
@@ -58,10 +59,20 @@
 		</BITMAPS>
 	</APP_ICON_BITMAP_RESOURCE>
 
-	<APP_PREFS_RESOURCE RESOURCE_ID="0">
-		<PRIORITY> 30 </PRIORITY>
-		<STACK_SIZE> 32768 </STACK_SIZE>
-		<MIN_HEAP_SPACE> 65536 </MIN_HEAP_SPACE>
-	</APP_PREFS_RESOURCE>
+	<!-- The reset launch sets the service alarm again (src/main.c). -->
+	<APP_LAUNCH_PREFS_RESOURCE RESOURCE_ID="0">
+		<ALPF_VERSION> 1 </ALPF_VERSION>
+		<ALPF_BUILD_OS_VERSION> '6.0.0.RELEASE.0' </ALPF_BUILD_OS_VERSION>
+		<ALPF_MIN_OS_VERSION> '6.0.0.RELEASE.0' </ALPF_MIN_OS_VERSION>
+		<ALPF_STACK_SIZE> 0 </ALPF_STACK_SIZE>
+		<ALPF_FLAGS>
+			<ALPF_FLAG_NOTIFY_RESET> TRUE </ALPF_FLAG_NOTIFY_RESET>
+			<ALPF_FLAG_NOTIFY_FIND> FALSE </ALPF_FLAG_NOTIFY_FIND>
+			<ALPF_FLAG_NOTIFY_TIME_CHANGE> FALSE </ALPF_FLAG_NOTIFY_TIME_CHANGE>
+			<ALPF_FLAG_NOTIFY_INSTALL> FALSE </ALPF_FLAG_NOTIFY_INSTALL>
+			<ALPF_FLAG_NOTIFY_DB_CHANGE> FALSE </ALPF_FLAG_NOTIFY_DB_CHANGE>
+			<ALPF_FLAG_NO_OVERLAY> TRUE </ALPF_FLAG_NO_OVERLAY>
+		</ALPF_FLAGS>
+	</APP_LAUNCH_PREFS_RESOURCE>
 
 </PALMOS_RESOURCE_FILE>

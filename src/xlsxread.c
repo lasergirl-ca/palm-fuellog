@@ -223,7 +223,6 @@ Int32 XlsxrOpen(XlsxReader *r)
     char name[24], attrs[200], val[64], target[64], rid[16], sheetPath[80];
     UInt8 sc, end;
     Int32 rc;
-    UInt32 size;
     Crc32Init(r->crcTable);
     r->sstCount = 0; r->hasSst = 0; r->date1904 = 0; r->dateCol = r->timeCol = -1; r->rowNo = 0;
     rid[0] = 0; sheetPath[0] = 0;
@@ -280,7 +279,6 @@ Int32 XlsxrOpen(XlsxReader *r)
         }
     }
     TrSeek(&r->sheet, xrTmpSheet, 0);
-    (void)size;
     return 0;
 }
 

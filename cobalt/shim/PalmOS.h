@@ -9,8 +9,13 @@
  *   - forms and alerts name the database their resources are in;
  *   - the alarm and current-app calls lost their card number;
  *   - the Palm OS 5 dynamic input area calls, which Cobalt replaced with
- *     window constraints: here they do nothing and the forms keep their
- *     160 x 160 layout (the tall layout is slice C7). */
+ *     window constraints. Each main form has a frmb (tools/cobaltui.py) that
+ *     lets its window follow the input area, up to 160 x 226 on the T|X. The
+ *     Palm OS 5 code already lays every form out for the height of the
+ *     display; here the "display" is the active form's window, and Cobalt's
+ *     winResizedEvent reaches the forms as winDisplayChangedEvent;
+ *   - the program's own creator, which the Cobalt store wants in lower case.
+ *     The databases and the preferences keep 'ZFlg', the 68K app's. */
 #ifndef FUELLOG_COBALT_PALMOS_H
 #define FUELLOG_COBALT_PALMOS_H
 
@@ -25,6 +30,9 @@
 #include <MemoryMgrCompatibility.h>
 #endif
 
+/* The program's creator (cobalt/Makefile's CREATOR). */
+#define FuelLogProgramCreator           'zflg'
+
 /* ---- cobalt/app/cobalt.c ---- */
 
 /* The FuelLog resource database. */
@@ -36,6 +44,11 @@ status_t FuelLogSetAppInfo(DatabaseID id, MemHandle h);
  * the 68K one under PACE read each other's; the size is 16 bits, as on Palm OS 5. */
 int16_t FuelLogGetAppPrefs(uint32_t creator, uint16_t id, void *prefs, uint16_t *size, Boolean saved);
 void FuelLogSetAppPrefs(uint32_t creator, uint16_t id, int16_t version, const void *prefs, uint16_t size, Boolean saved);
+/* The active form's window size, which is the room FuelLog may lay out in. */
+void FuelLogDisplayExtent(Coord *w, Coord *h);
+/* EvtGetEvent, with a resize of the active form's window turned into a
+ * winDisplayChangedEvent after the Form Manager has seen it. */
+void FuelLogGetEvent(EventType *event, int32_t timeout);
 
 #ifndef FUELLOG_COBALT_NATIVE
 
@@ -53,16 +66,24 @@ typedef DmSortRecordInfoPtr SortRecordInfoPtr;
 #define PrefSetAppPreferences(c, i, n, p, s, v) FuelLogSetAppPrefs((c), (i), (n), (p), (s), (v))
 
 /* No card numbers. */
-#define SysCurAppDatabase(cardP, idP)   (*(cardP) = 0, SysCurAppDatabase(idP))
+#define SysCurAppDatabase(cardP, idP)   ((void)(cardP), SysCurAppDatabase(idP))
 #define AlmSetAlarm(card, id, ref, secs, quiet) AlmSetAlarm((id), (ref), (secs), (quiet))
 #define VFSImportDatabaseFromFile       VFSImportDatabaseFromFileV40
 #define VFSExportDatabaseToFile         VFSExportDatabaseToFileV40
 
-/* The dynamic input area: kept open, forms at 160 x 160. */
+/* Exchange reaches the program by its own creator. */
+#define ExgRegisterDatatype(c, id, t, d, f) ExgRegisterDatatype(FuelLogProgramCreator, (id), (t), (d), (f))
+
+/* The input area: the window follows it (see the top). */
 #define winDisplayChangedEvent          reservedEventCode3
+#define EvtGetEvent(e, t)               FuelLogGetEvent((e), (t))
+#define WinGetDisplayExtent(w, h)       FuelLogDisplayExtent((w), (h))
+#define WinSetBounds(win, r)            ((void)(win), (void)(r))
 #define frmDIAPolicyCustom              1
 #define pinInputTriggerEnabled          0
-#define pinInputAreaUser                pinInputAreaOpen
+/* Palm OS 5's "as the user left it" has no Cobalt value: asking for it changes nothing. */
+#define pinInputAreaUser                0xFFFF
+#define PINSetInputAreaState(s)         ((s) == pinInputAreaUser ? errNone : PINSetInputAreaState(s))
 #define FrmSetDIAPolicyAttr(form, p)    ((void)(form))
 #define PINSetInputTriggerState(s)      ((void)0)
 #define WinSetConstraintsSize(w, a, b, c, d, e, f) ((void)(w))

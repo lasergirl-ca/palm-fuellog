@@ -129,7 +129,7 @@ UInt16 CardList(UInt16 vol, const char *dir, Boolean folders, char names[][cardN
     UInt32 iter = vfsIteratorStart;
     FileInfoType info;
     char name[256];
-    UInt16 n = 0, i, j;
+    UInt16 n = 0, i;
     if (VFSFileOpen(vol, dir, vfsModeRead, &d) != errNone) return 0;
     info.nameP = name; info.nameBufLen = sizeof name;
     while (iter != vfsIteratorStop && n < max) {
@@ -142,7 +142,6 @@ UInt16 CardList(UInt16 vol, const char *dir, Boolean folders, char names[][cardN
         n++;
     }
     VFSFileClose(d);
-    (void)j;
     return n;
 }
 

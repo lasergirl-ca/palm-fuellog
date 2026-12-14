@@ -447,7 +447,12 @@ void AppShowByPosition(FormType *form, const UInt16 *ids, UInt16 n)
 Coord AppFormHeight(FormType *form)
 {
     RectangleType b;
+#ifdef FUELLOG_COBALT
+    /* Cobalt sizes the window itself (cobalt/shim/PalmOS.h): ask the window. */
+    WinGetBounds(FrmGetWindowHandle(form), &b);
+#else
     FrmGetFormBounds(form, &b);
+#endif
     return b.extent.y;
 }
 

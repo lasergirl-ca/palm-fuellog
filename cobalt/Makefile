@@ -67,9 +67,9 @@ $(CT)/CoreTest.o: coretest/CoreTest.c coretest/ct.h coretest/CoreTestRsc.h | $(B
 	@mkdir -p $(CT)
 	$(PODS) pacc -c $< $(CFLAGS) -Icoretest -o $@
 
-$(CT)/CoreTest_Startup.o: coretest/CoreTest.sld | $(B)/links
+$(CT)/CoreTest_Startup.o: coretest/CoreTest.sld Makefile | $(B)/links
 	@mkdir -p $(CT)
-	$(PODS) pslib -inDef $< -outObjStartup $@ -type appl -creator ZFct -execName FuelLogCore
+	$(PODS) pslib -inDef $< -outObjStartup $@ -type appl -creator zfct -execName FuelLogCore
 
 $(CT)/CoreTest.trc: coretest/CoreTest.xrd icons/icon-large-144.bmp | $(B)/links
 	@mkdir -p $(CT)
@@ -81,7 +81,7 @@ $(OUT)/FuelLogCore.prc: $(CT_OBJS) $(CT)/CoreTest_Startup.o $(CT)/CoreTest.trc
 	@mkdir -p $(OUT)
 	$(PODS) pacc -o $(CT)/FuelLogCore.axf $(CT_OBJS) $(CT)/CoreTest_Startup.o $(LIBS) $(LDFLAGS)
 	$(PODS) pelf2bin -format 6 -directory $(CT) -code acod -data adat -rsrc 0x0000 $(CT)/FuelLogCore.axf
-	$(PODS) PRCMerge -dbType appl -dbCreator ZFct -dbName FuelLogCore $(PRCFLAGS) -quiet \
+	$(PODS) PRCMerge -dbType appl -dbCreator zfct -dbName FuelLogCore $(PRCFLAGS) -quiet \
 		-o $@ $(CT)/CoreTest.trc $(CT)/adat0000.bin $(CT)/acod0000.bin
 
 # ---- the app ----
@@ -91,6 +91,13 @@ $(OUT)/FuelLogCore.prc: $(CT_OBJS) $(CT)/CoreTest_Startup.o $(CT)/CoreTest.trc
 # (`make docker` at the top makes it), packed by tools/binprc.py, decompiled by
 # GenerateXRD and compiled for Cobalt by PalmRc, plus app/FuelLog.xrd with the
 # Cobalt icon and the stack size.
+
+# The Cobalt store wants a lower-case creator, and the program's database name
+# must not be the 68K app's ("FuelLog"), which HotSync may put beside it. The
+# launcher shows "FuelLog" (tAIN); the data keeps the 68K app's 'ZFlg'.
+# CREATOR is also FuelLogProgramCreator in shim/PalmOS.h.
+CREATOR = zflg
+DBNAME = FuelLogCobalt
 
 PALM_SRCS := $(filter src/%.c,$(shell sed -n '/^SRCS :=/,/[^\\]$$/p' ../Makefile))
 STAMP := $(shell date +%m%d-%H%M)
@@ -109,17 +116,17 @@ $(A)/cobalt.o: app/cobalt.c shim/PalmOS.h ../src/prefs.h | $(B)/links
 	@mkdir -p $(A)
 	$(PODS) pacc -c $< $(APP_CFLAGS) -o $@
 
-$(A)/FuelLog_Startup.o: app/FuelLog.sld | $(B)/links
+$(A)/FuelLog_Startup.o: app/FuelLog.sld Makefile | $(B)/links
 	@mkdir -p $(A)
-	$(PODS) pslib -inDef $< -outObjStartup $@ -type appl -creator ZFlg -execName FuelLog
+	$(PODS) pslib -inDef $< -outObjStartup $@ -type appl -creator $(CREATOR) -execName $(DBNAME)
 
-# The screens: the version and the About text say Cobalt.
-$(A)/FuelLogUI.xrd: ../build/rcp.stamp tools/binprc.py | $(B)/links
+# The screens, with a frmb for each form and the About text for Cobalt.
+$(A)/FuelLogUI.xrd: ../build/rcp.stamp tools/binprc.py tools/cobaltui.py | $(B)/links
 	@mkdir -p $(A)
 	@test -n "$(PILRC_BINS)" || { echo "no PilRC output in ../build: run make docker at the top" >&2; exit 1; }
 	python3 -I tools/binprc.py $(A)/FuelLogRsc.prc FuelLogRsc rsrc ZFlg $(PILRC_BINS)
 	$(PODS) GenerateXRD $(A)/FuelLogRsc.prc -o $(A)/FuelLogUI.raw.xrd -q -omit tAIB -target 4.0 -locale enUS
-	sed -e 's/ for Palm OS 5, build / for Palm OS Cobalt, build /' $(A)/FuelLogUI.raw.xrd > $@
+	python3 -I tools/cobaltui.py $(A)/FuelLogUI.raw.xrd $@
 
 $(A)/FuelLogUI.trc: $(A)/FuelLogUI.xrd
 	$(PODS) PalmRc -p PalmOS6 -target 4.0 -locale enUS -quiet $< -o $@
@@ -132,7 +139,7 @@ $(OUT)/FuelLog.prc: $(APP_OBJS) $(A)/FuelLog_Startup.o $(A)/FuelLog.trc $(A)/Fue
 	@mkdir -p $(OUT)
 	$(PODS) pacc -o $(A)/FuelLog.axf $(APP_OBJS) $(A)/FuelLog_Startup.o $(LIBS) $(LDFLAGS)
 	$(PODS) pelf2bin -format 6 -directory $(A) -code acod -data adat -rsrc 0x0000 $(A)/FuelLog.axf
-	$(PODS) PRCMerge -dbType appl -dbCreator ZFlg -dbName FuelLog $(PRCFLAGS) -quiet \
+	$(PODS) PRCMerge -dbType appl -dbCreator $(CREATOR) -dbName $(DBNAME) $(PRCFLAGS) -quiet \
 		-o $@ $(A)/FuelLog.trc $(A)/FuelLogUI.trc $(A)/adat0000.bin $(A)/acod0000.bin
 
 # ---- icons ----

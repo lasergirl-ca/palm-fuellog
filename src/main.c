@@ -500,7 +500,7 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP, UInt16 launchFlags)
     if (cmd == sysAppLaunchCmdAlarmTriggered) return errNone;   /* the system plays the alarm sound */
     if (cmd == sysAppLaunchCmdNormalLaunch) {
         if (RomVersionCompatible(kMinRomVersion, launchFlags) != errNone)
-            return sysErrRomIncompatible;
+            return (UInt32)sysErrRomIncompatible;
         DeviceInit();
         AppClockInit();
         PrefsLoad(&gPrefs);

@@ -23,7 +23,6 @@ static FillRecord gRowFill, gScanFill;   /* static: keeps the big records off th
 static char gVehNames[vehMaxVehicles + 1][vehNameLen];
 static char *gVehNamePtrs[vehMaxVehicles + 1];
 static UInt8 gVehIds[vehMaxVehicles + 1];
-static UInt16 gVehCount;
 static UInt16 gVisible[2048 / 2];   /* fill indexes shown, newest first (capped) */
 static UInt16 gVisibleCount;
 static RectangleType gRows;
@@ -101,7 +100,7 @@ static void BuildVehiclePopup(FormType *form)
 {
     ListType *lst = FrmGetObjectPtr(form, FrmGetObjectIndex(form, FillListVehicleList));
     Int16 sel;
-    gVehCount = VehBuildChoices(lst, gVehNames, gVehNamePtrs, gVehIds, true, 255, gPrefs.currentVehicle, &sel);
+    VehBuildChoices(lst, gVehNames, gVehNamePtrs, gVehIds, true, 255, gPrefs.currentVehicle, &sel);
     CtlSetLabel(FrmGetObjectPtr(form, FrmGetObjectIndex(form, FillListVehicleTrigger)), gVehNames[sel]);
 }
 

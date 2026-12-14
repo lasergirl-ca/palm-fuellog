@@ -93,3 +93,26 @@ void FuelLogSetAppPrefs(uint32_t creator, uint16_t id, int16_t version, const vo
         PrefSetAppPreferences(creator, id, version, prefs, size, saved);
     }
 }
+
+/* ---- the window and the input area ---- */
+
+void FuelLogDisplayExtent(Coord *w, Coord *h)
+{
+    FormType *form = FrmGetActiveForm();
+    RectangleType r;
+    if (!form) { WinGetDisplayExtent(w, h); return; }
+    WinGetBounds(FrmGetWindowHandle(form), &r);
+    *w = r.extent.x;
+    *h = r.extent.y;
+}
+
+void FuelLogGetEvent(EventType *event, int32_t timeout)
+{
+    FormType *form;
+    EvtGetEvent(event, timeout);
+    if (event->eType != winResizedEvent || !(form = FrmGetActiveForm())) return;
+    if (event->data.winResized.window != FrmGetWindowHandle(form)) return;
+    /* As Expense does, the Form Manager first, then FuelLog's own layout. */
+    FrmHandleEvent(form, event);
+    event->eType = reservedEventCode3;     /* winDisplayChangedEvent in the shared code */
+}
