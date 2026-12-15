@@ -10,8 +10,13 @@ It follows the PalmTX-Cobalt project's rules for native programs,
 `~/Code/PalmTX-Cobalt/docs/building-cobalt-apps.md`. The one that shapes everything here:
 **a native program reaches the T|X in Cobalt's store, inside the ROM image the card
 loads, never by HotSync.** The project's packer places it there (`cobaltpack.py
---store-program FuelLog.prc@+`), it is tried in their emulator, and Packager builds the
-card image. HotSync installs only 68K programs, and those are gone at the next start.
+--store-program FuelLog.prc@+`), as the emulator runs below do. HotSync installs only
+68K programs, and those are gone at the next start.
+
+**FuelLog stays a separate app for now** (Zoë, Dec 15, 2026): it is not part of the
+PalmTX-Cobalt card build and is not handed to Packager. It ships as its own
+`FuelLog-<version>-Cobalt.prc`. How a separate native app gets onto a T|X is open: the
+guide lists a native program loaded from outside the store as not tried.
 
 ## Where it stands
 
@@ -19,7 +24,7 @@ card image. HotSync installs only 68K programs, and those are gone at the next s
 - **The app**: `FuelLog.prc` builds natively from the shared `src/` with no compiler
   warnings: every form, alert and menu of the Palm build, the Cobalt icon, forms that
   follow the input area up to 160 x 226. **It runs in the emulator from the store**
-  (Dec 14, 2026; below). Not yet on the device: that is Packager's card build.
+  (Dec 14, 2026; below). Not on the device yet.
 
 ## Build
 
@@ -100,7 +105,7 @@ proves the native app writes exactly what the 68K app writes. Both ways work:
   Backup folder. Installing those `.pdb` files on the other device moves the whole log.
   On the Cobalt T|X a HotSync install lasts until the next start, like any there; whether
   data a program writes there survives a start is a question for the PalmTX-Cobalt
-  project (asked in the hand-over).
+  project.
 
 ## In the emulator (Dec 14, 2026)
 
@@ -118,7 +123,7 @@ start, before any program runs). Seen on the screen:
 Not tried there: entering a fill (no keyboard in the emulator), Graphs, Reports, Service
 and its alarm, Tab on a keyboard, a log made by the 68K app.
 
-## Device checks (after Packager's card build)
+## Device checks (once FuelLog can reach the device)
 
 1. The launcher shows one FuelLog with the round pump icon; About says "FuelLog 1.0
    rc14, a fuel log for Palm OS Cobalt on the T|X."
@@ -136,11 +141,11 @@ big-endian byte by byte), so on a Cobalt device the native app opens the 68K app
 | Slice | What | Notes |
 |---|---|---|
 | SP10 | Toolchain, core self-test, icon | Built; device run pending |
-| rc14 | C1 to C4 at once: the whole app through the shim; the rules of building-cobalt-apps.md | Runs in the emulator from the store; device run after Packager's card build |
+| rc14 | C1 to C4 at once: the whole app through the shim; the rules of building-cobalt-apps.md | Runs in the emulator from the store; a separate app, not in the card build; not on the device |
 | C1 | App shell: launch, prefs, the six databases, the fill list | Resources from `rsc/fuellog.rcp` through PilRC, GenerateXRD and PalmRc; `*_SEC` empty; the Cobalt calls (`FrmInitForm(gAppDB, …)`, no card numbers) behind a small shim header so `src/` stays shared |
 | C2 | Fill form with points, vehicles, programmes, prefs, setup | Tab between fields comes from the shared `AppScrollEvent`; Cobalt also has form navigation resources |
 | C3 | Stats, reports, graphs | Custom drawing: legacy windows first, `frmUpdateEvent` later |
 | C4 | Service and its alarm | `AlmSetAlarm` without a card number; the reset relaunch |
 | C5 | Export, import, backup on the card | Needs the Cobalt T|X's SD card (PalmTX-Cobalt storage work) |
 | C6 | Sync and beaming | Needs IR or Bluetooth on the Cobalt T|X; the `.fuel` file through the card first |
-| C7 | Full height (done in rc14), release bundle | `FuelLog-<version>-Cobalt.prc` beside the `.prc` and the Pocket PC zip, for the card build, not for HotSync |
+| C7 | Full height (done in rc14), release bundle | `FuelLog-<version>-Cobalt.prc` beside the `.prc` and the Pocket PC zip |
