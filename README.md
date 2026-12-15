@@ -33,7 +33,7 @@ A native ARM version for Palm OS Cobalt 6.1 is in `cobalt/` (see `cobalt/README.
 under Wine. From rc14 it ships as `FuelLog-<version>-Cobalt.prc`. Its log, settings, beams,
 sync files and backups are the 68K app's formats, in both directions.
 
-Current state: `v1.0-rc12`. Everything builds and passes the host tests; the M5 to M8
+Current state: `v1.0-rc14`. Everything builds and passes the host tests; the M5 to M8
 features are waiting on their device pass (see the end of `docs/M8.md`).
 
 ## Build
